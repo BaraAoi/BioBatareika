@@ -22,7 +22,7 @@ public class CompProperties_BioBatteryPower : CompProperties_Power
 /// </summary>
 public class CompBioBatteryPower : CompPowerPlant
 {
-    private CompProperties_BioBatteryPower BioProps => (CompProperties_BioBatteryPower)props;
+    public CompProperties_BioBatteryPower BioProps => (CompProperties_BioBatteryPower)props;
 
     public override void UpdateDesiredPowerOutput()
     {

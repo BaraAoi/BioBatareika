@@ -41,7 +41,7 @@ public class Building_BioBattery : Building_CryptosleepCasket
         {
             return; // paused: switch off / broken down / no fuel mode
         }
-        float drainTicksTotal = Mathf.Max(1f, cachedPowerComp.Props.drainDaysPerPawn * 60000f);
+        float drainTicksTotal = Mathf.Max(1f, cachedPowerComp.BioProps.drainDaysPerPawn * 60000f);
         Hediff hediff = occupant.health.hediffSet.GetFirstHediffOfDef(BioBatteryHediffDefOf.BioBatteryDrain);
         if (hediff == null)
         {
@@ -77,7 +77,7 @@ public class Building_BioBattery : Building_CryptosleepCasket
         {
             Hediff hediff = occupant.health.hediffSet.GetFirstHediffOfDef(BioBatteryHediffDefOf.BioBatteryDrain);
             float severity = hediff?.Severity ?? 0f;
-            float daysLeft = Mathf.Max(0f, (1f - severity) * cachedPowerComp.Props.drainDaysPerPawn);
+            float daysLeft = Mathf.Max(0f, (1f - severity) * cachedPowerComp.BioProps.drainDaysPerPawn);
             if (!text.NullOrEmpty())
             {
                 text += "\n";
