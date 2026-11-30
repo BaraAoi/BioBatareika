@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -54,3 +54,32 @@ jobs:
           name: BioBatareika-${{ github.sha }}
           path: BioBatareika-*.zip
           retention-days: 30
+
+      - name: Publish GitHub release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP '(?<=<Version>)[^<]+' BioBattery.csproj | head -1)
+          TAG="v$VERSION"
+          cp "BioBatareika-${{ github.sha }}.zip" BioBatareika.zip
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" BioBatareika.zip --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --target "${{ github.sha }}" --repo "$GITHUB_REPOSITORY"
+            echo "Release $TAG updated"
+          else
+            gh release create "$TAG" BioBatareika.zip \
+              --target "${{ github.sha }}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Bio Batareika $VERSION" \
+              --notes "Готовый мод для RimWorld 1.6.
+
+Установка: распакуй архив в RimWorld/Mods/ (внутри уже папка BioBatareika) и включи мод в лаунчере.
+
+- Биобатарейка: 2000 Вт с пешки, доступна сразу (без исследований)
+- Пешка — расходуемое топливо: ~60 дней (1 игровой год) на полную выработку
+- Выключатель приостанавливает расход
+
+*Органика жалуется. Свет горит.*"
+            echo "Release $TAG created"
+          fi
