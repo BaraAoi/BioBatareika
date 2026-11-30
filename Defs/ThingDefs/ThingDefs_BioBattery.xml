@@ -4,7 +4,7 @@
   <ThingDef ParentName="BaseBuildingBase">
     <defName>BioBattery</defName>
     <label>bio-battery</label>
-    <description>A vertical stasis capsule that converts the life processes of a suspended living being into electricity. While a humanlike pawn sleeps inside, the pod produces 2000 W. The occupant feels nothing, needs nothing and wakes up unharmed. Colonists can enter voluntarily; prisoners, hostiles and downed pawns are loaded by a warden using the "Load pawn" gizmo.\n\n"The organics complain. The lights stay on."</description>
+    <description>A vertical stasis capsule that converts the life processes of a suspended living being into electricity. While a humanlike pawn sleeps inside, the pod produces 2000 W. A pawn is a consumable fuel cell: ~60 days (one year) of continuous running fully drains a pawn, so keep a rotation going. Colonists can enter voluntarily; prisoners, hostiles and downed pawns are loaded by a warden using the "Load pawn" gizmo. Flick the switch off to pause the drain.\n\n"The organics complain. The lights stay on."</description>
     <thingClass>BioBatareika.Building_BioBattery</thingClass>
     <category>Building</category>
     <altitudeLayer>Building</altitudeLayer>
@@ -42,14 +42,12 @@
     </costList>
     <constructEffect>ConstructMetal</constructEffect>
     <designationCategory>Production</designationCategory>
-    <researchPrerequisites>
-      <li>BioBatteryResearch</li>
-    </researchPrerequisites>
     <minTechLevelToBuild>Industrial</minTechLevelToBuild>
     <comps>
       <li Class="BioBatareika.CompProperties_BioBatteryPower">
         <basePowerConsumption>-2000</basePowerConsumption>
         <powerPerOccupant>2000</powerPerOccupant>
+        <drainDaysPerPawn>60</drainDaysPerPawn>
         <transmitsPower>false</transmitsPower>
       </li>
       <li Class="CompProperties_Flickable" />

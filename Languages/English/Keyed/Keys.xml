@@ -5,5 +5,7 @@
   <BioBattery_LoadDesc>Order a colonist to carry a prisoner, hostile or downed pawn into the bio-battery pod. The occupant sleeps in stasis and powers the grid.</BioBattery_LoadDesc>
   <BioBattery_CannotLoad>Cannot load</BioBattery_CannotLoad>
   <BioBattery_NoCarrier>no colonist able to carry this pawn</BioBattery_NoCarrier>
+  <BioBattery_DrainInspect>Pawn drain: {0} (~{1} days of fuel left)</BioBattery_DrainInspect>
+  <BioBattery_Depleted>{0} was fully drained by the bio-battery</BioBattery_Depleted>
 
 </LanguageData>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <BioBatteryDrain.label>био-истощение</BioBatteryDrain.label>
+  <BioBatteryDrain.description>Пешку используют как живое топливо в биобатарейке. Пока капсула работает, её жизненная сила понемногу расходуется на выработку энергии. Полное истощение (около 60 дней непрерывной работы) приводит к смерти. Расход останавливается при выключении капсулы и не прогрессирует вне её.</BioBatteryDrain.description>
+  <BioBatteryDrain.stages.0.label>жизненная сила израсходована</BioBatteryDrain.stages.0.label>
+
+</LanguageData>

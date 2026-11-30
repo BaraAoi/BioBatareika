@@ -14,6 +14,79 @@ namespace BioBatareika;
 /// </summary>
 public class Building_BioBattery : Building_CryptosleepCasket
 {
+    private CompBioBatteryPower cachedPowerComp;
+
+    private Pawn Occupant => ContainedThing as Pawn;
+
+    public override void SpawnSetup(Map map, bool respawningAfterLoad)
+    {
+        base.SpawnSetup(map, respawningAfterLoad);
+        cachedPowerComp = GetComp<CompBioBatteryPower>();
+    }
+
+    /// <summary>
+    /// Fuel consumption: while the pod is running, the occupant's hediff slowly grows.
+    /// At max severity the pawn is ejected and dies — the pod dried them out.
+    /// Uses TickInterval(delta) like vanilla Building_GrowthVat (buildings tick every 6-15 ticks).
+    /// </summary>
+    protected override void TickInterval(int delta)
+    {
+        base.TickInterval(delta);
+        Pawn occupant = Occupant;
+        if (cachedPowerComp == null || occupant == null || occupant.Dead || !occupant.RaceProps.Humanlike)
+        {
+            return;
+        }
+        if (cachedPowerComp.PowerOutput <= 0f)
+        {
+            return; // paused: switch off / broken down / no fuel mode
+        }
+        float drainTicksTotal = Mathf.Max(1f, cachedPowerComp.Props.drainDaysPerPawn * 60000f);
+        Hediff hediff = occupant.health.hediffSet.GetFirstHediffOfDef(BioBatteryHediffDefOf.BioBatteryDrain);
+        if (hediff == null)
+        {
+            hediff = HediffMaker.MakeHediff(BioBatteryHediffDefOf.BioBatteryDrain, occupant);
+            occupant.health.AddHediff(hediff);
+        }
+        hediff.Severity = Mathf.Min(1f, hediff.Severity + delta / drainTicksTotal);
+        if (hediff.Severity >= 0.99999f)
+        {
+            DepleteOccupant(occupant, hediff);
+        }
+    }
+
+    private void DepleteOccupant(Pawn pawn, Hediff drainHediff)
+    {
+        EjectContents();
+        pawn.Kill(null, drainHediff);
+        CompRottable rot = pawn.Corpse?.TryGetComp<CompRottable>();
+        if (rot != null)
+        {
+            // the pod drained the body dry
+            rot.RotProgress = rot.PropsRot.TicksToDessicated;
+        }
+        Messages.Message("BioBattery_Depleted".Translate(pawn.LabelCap), pawn,
+            MessageTypeDefOf.NegativeEvent, historical: false);
+    }
+
+    public override string GetInspectString()
+    {
+        string text = base.GetInspectString();
+        Pawn occupant = Occupant;
+        if (occupant != null && !occupant.Dead && cachedPowerComp != null)
+        {
+            Hediff hediff = occupant.health.hediffSet.GetFirstHediffOfDef(BioBatteryHediffDefOf.BioBatteryDrain);
+            float severity = hediff?.Severity ?? 0f;
+            float daysLeft = Mathf.Max(0f, (1f - severity) * cachedPowerComp.Props.drainDaysPerPawn);
+            if (!text.NullOrEmpty())
+            {
+                text += "\n";
+            }
+            text += "BioBattery_DrainInspect".Translate(severity.ToStringPercent("F0"), daysLeft.ToString("F1"));
+        }
+        return text;
+    }
+
     /// <summary>
     /// Gentle eject: no cryptosickness, no slime — the bio-battery wakes people up nicely.
     /// Replicates Building_Casket.EjectContents (skipping the vanilla cryptosleep sickness).
@@ -135,5 +208,16 @@ public static class BioBatteryJobDefOf
     static BioBatteryJobDefOf()
     {
         DefOfHelper.EnsureInitializedInCtor(typeof(BioBatteryJobDefOf));
+    }
+}
+
+[DefOf]
+public static class BioBatteryHediffDefOf
+{
+    public static HediffDef BioBatteryDrain;
+
+    static BioBatteryHediffDefOf()
+    {
+        DefOfHelper.EnsureInitializedInCtor(typeof(BioBatteryHediffDefOf));
     }
 }

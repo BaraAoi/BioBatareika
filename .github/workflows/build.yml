@@ -43,10 +43,10 @@ jobs:
 
       - name: Zip mod package
         run: |
-          mkdir -p package
-          cp -r About Defs Languages Textures package/
-          cp -r Assemblies package/
-          cd package && zip -r "../BioBatareika-${{ github.sha }}.zip" . && cd ..
+          mkdir -p package/BioBatareika
+          cp -r About Defs Languages Textures package/BioBatareika/
+          cp -r Assemblies package/BioBatareika/
+          cd package && zip -r "../BioBatareika-${{ github.sha }}.zip" BioBatareika && cd ..
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

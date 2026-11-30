@@ -7,6 +7,8 @@ public class CompProperties_BioBatteryPower : CompProperties_Power
 {
     public int powerPerOccupant = 2000;
 
+    public float drainDaysPerPawn = 60f;
+
     public CompProperties_BioBatteryPower()
     {
         compClass = typeof(CompBioBatteryPower);

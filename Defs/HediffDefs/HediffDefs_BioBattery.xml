@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <HediffDef>
+    <defName>BioBatteryDrain</defName>
+    <label>bio-drain</label>
+    <description>This pawn is being used as living fuel by a bio-battery. While the pod is running, their life force is steadily drained to produce power. When fully drained (about 60 days of continuous running), the pawn dies. The drain pauses while the pod is switched off and does not progress outside the pod.</description>
+    <hediffClass>Hediff</hediffClass>
+    <isBad>true</isBad>
+    <tendable>false</tendable>
+    <makesAlert>false</makesAlert>
+    <initialSeverity>0.0001</initialSeverity>
+    <minSeverity>0</minSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <lethalSeverity>1.0</lethalSeverity>
+    <stages>
+      <li>
+        <label>life force drained</label>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>
