@@ -41,13 +41,12 @@
       <ComponentIndustrial>6</ComponentIndustrial>
     </costList>
     <constructEffect>ConstructMetal</constructEffect>
-    <designationCategory>Production</designationCategory>
+    <designationCategory MayRequire="Ludeon.RimWorld.Biotech">Biotech</designationCategory>
     <minTechLevelToBuild>Industrial</minTechLevelToBuild>
     <comps>
-      <li Class="BioBatareika.CompProperties_BioBatteryPower">
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
         <basePowerConsumption>-2000</basePowerConsumption>
-        <powerPerOccupant>2000</powerPerOccupant>
-        <drainDaysPerPawn>60</drainDaysPerPawn>
         <transmitsPower>false</transmitsPower>
       </li>
       <li Class="CompProperties_Flickable" />

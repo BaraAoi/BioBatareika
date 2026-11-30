@@ -11,37 +11,44 @@ namespace BioBatareika;
 /// <summary>
 /// A cryptosleep-style casket that produces power while a living pawn sleeps inside.
 /// Occupants are held in stasis (no needs, no aging) and wake up gently, without cryptosleep sickness.
+///
+/// Uses the vanilla CompPowerTrader (explicit compClass in XML — required: ThingDef.ConnectToPower
+/// in 1.6 checks compClass == typeof(CompPowerTrader) exactly, so comp subclasses never connect
+/// to the grid). The producer logic lives here, mirroring CompPowerPlant.
 /// </summary>
 public class Building_BioBattery : Building_CryptosleepCasket
 {
-    private CompBioBatteryPower cachedPowerComp;
+    public const float DrainDaysPerPawn = 60f;
+
+    private CompPowerTrader cachedPowerTrader;
 
     private Pawn Occupant => ContainedThing as Pawn;
 
     public override void SpawnSetup(Map map, bool respawningAfterLoad)
     {
         base.SpawnSetup(map, respawningAfterLoad);
-        cachedPowerComp = GetComp<CompBioBatteryPower>();
+        cachedPowerTrader = GetComp<CompPowerTrader>();
+        UpdatePowerOutput();
     }
 
     /// <summary>
-    /// Fuel consumption: while the pod is running, the occupant's hediff slowly grows.
-    /// At max severity the pawn is ejected and dies — the pod dried them out.
-    /// Uses TickInterval(delta) like vanilla Building_GrowthVat (buildings tick every 6-15 ticks).
+    /// Producer logic, mirroring vanilla CompPowerPlant: keeps PowerOn and PowerOutput in sync.
+    /// Runs on TickInterval(delta) like vanilla Building_GrowthVat (buildings tick every 6-15 ticks).
     /// </summary>
     protected override void TickInterval(int delta)
     {
         base.TickInterval(delta);
+        UpdatePowerOutput();
         Pawn occupant = Occupant;
-        if (cachedPowerComp == null || occupant == null || occupant.Dead || !occupant.RaceProps.Humanlike)
+        if (cachedPowerTrader == null || !cachedPowerTrader.PowerOn || cachedPowerTrader.PowerOutput <= 0f)
+        {
+            return; // pod not running: no drain while paused
+        }
+        if (occupant == null || occupant.Dead || !occupant.RaceProps.Humanlike)
         {
             return;
         }
-        if (cachedPowerComp.PowerOutput <= 0f)
-        {
-            return; // paused: switch off / broken down / no fuel mode
-        }
-        float drainTicksTotal = Mathf.Max(1f, cachedPowerComp.BioProps.drainDaysPerPawn * 60000f);
+        float drainTicksTotal = Mathf.Max(1f, DrainDaysPerPawn * 60000f);
         Hediff hediff = occupant.health.hediffSet.GetFirstHediffOfDef(BioBatteryHediffDefOf.BioBatteryDrain);
         if (hediff == null)
         {
@@ -53,6 +60,29 @@ public class Building_BioBattery : Building_CryptosleepCasket
         {
             DepleteOccupant(occupant, hediff);
         }
+    }
+
+    private void UpdatePowerOutput()
+    {
+        if (cachedPowerTrader == null)
+        {
+            return;
+        }
+        bool wantsToRun = !IsBrokenDown() && FlickUtility.WantsToBeOn(this);
+        if (wantsToRun && !cachedPowerTrader.PowerOn)
+        {
+            // same guard as vanilla CompPowerPlant.PostSpawnSetup
+            cachedPowerTrader.PowerOn = true;
+        }
+        Pawn occupant = Occupant;
+        bool producing = wantsToRun
+            && cachedPowerTrader.PowerOn
+            && occupant != null
+            && !occupant.Dead
+            && occupant.RaceProps.Humanlike;
+        cachedPowerTrader.PowerOutput = producing
+            ? 0f - cachedPowerTrader.Props.PowerConsumption
+            : 0f;
     }
 
     private void DepleteOccupant(Pawn pawn, Hediff drainHediff)
@@ -73,11 +103,11 @@ public class Building_BioBattery : Building_CryptosleepCasket
     {
         string text = base.GetInspectString();
         Pawn occupant = Occupant;
-        if (occupant != null && !occupant.Dead && cachedPowerComp != null)
+        if (occupant != null && !occupant.Dead)
         {
             Hediff hediff = occupant.health.hediffSet.GetFirstHediffOfDef(BioBatteryHediffDefOf.BioBatteryDrain);
             float severity = hediff?.Severity ?? 0f;
-            float daysLeft = Mathf.Max(0f, (1f - severity) * cachedPowerComp.BioProps.drainDaysPerPawn);
+            float daysLeft = Mathf.Max(0f, (1f - severity) * DrainDaysPerPawn);
             if (!text.NullOrEmpty())
             {
                 text += "\n";
@@ -104,6 +134,7 @@ public class Building_BioBattery : Building_CryptosleepCasket
         }
         innerContainer.TryDropAll(InteractionCell, Map, ThingPlaceMode.Near);
         contentsKnown = true;
+        UpdatePowerOutput();
     }
 
     public override IEnumerable<Gizmo> GetGizmos()
