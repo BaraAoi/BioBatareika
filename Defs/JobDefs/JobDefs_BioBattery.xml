@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <JobDef>
+    <defName>BioBattery_LoadPawn</defName>
+    <driverClass>BioBatareika.JobDriver_LoadIntoBioBattery</driverClass>
+    <reportString>Loading TargetA into a bio-battery.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+</Defs>

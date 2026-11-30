@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- NOTE: ThingDef descriptions cannot contain literal newlines in DefInjected; the game handles them fine though. -->
+  <BioBattery.label>биобатарейка</BioBattery.label>
+  <BioBattery.description>Вертикальная стазис-капсула, превращающая жизненные процессы спящей пешки в электричество. Пока внутри спит humanlike-пешка, капсула выдаёт 2000 Вт. Пешке ничего не нужно, и она просыпается целой и невредимой. Колонисты могут заходить сами (правый клик по капсуле); заключённых, врагов и упавших загружает колонист через кнопку «Загрузить пешку».\n\n«Органика жалуется. Свет горит.»</BioBattery.description>
+
+</LanguageData>

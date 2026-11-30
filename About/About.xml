@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Bio Batareika</name>
+  <author>BaraAoi</author>
+  <packageId>baraaoi.biobatareika</packageId>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.0</modVersion>
+  <description>Bio Batareika — мод про то, как пешки превращаются в электричество.
+
+Стройте биобатарейку (электричество -> произв.), загружайте в неё пешку — и пока та спит в стазисе, капсула выдаёт 2000 Вт чистой биоэнергии.
+
+Как это работает:
+- Колонисты могут заходить в капсулу добровольно (правый клик по капсуле).
+- Заключённых, врагов и упавших пешок загружает смотритель через кнопку "Загрузить пешку" на выбранной капсуле.
+- Пока в капсуле живая humanlike-пешка — генерация 2000 Вт. Пустая капсула не потребляет и не даёт энергии.
+- Пешка в стазисе: не ест, не спит, не стареет, не ломается психологически.
+- Капсулу можно включать/выключать рубильником, у неё светится зелёным "сердце", когда вырабатывает энергию.
+- Пробуждение мягкое: без криоболезни и без урона.
+
+Не требует DLC. Требуется исследование "Биоэнергетика".
+
+English: This mod adds a buildable bio-battery pod. Any living humanlike pawn inside stasis produces 2000 W. Colonists may enter voluntarily; prisoners, hostiles and downed pawns are loaded via the "Load pawn" gizmo. Occupants are perfectly safe and wake up without cryptosleep sickness.</description>
+</ModMetaData>

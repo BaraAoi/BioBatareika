@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <BioBattery_LoadLabel>Загрузить пешку в биобатарейку</BioBattery_LoadLabel>
+  <BioBattery_LoadDesc>Приказать колонисту отнести заключённого, врага или упавшую пешку в биобатарейку. Пешка уснёт в стазисе и будет питать сеть.</BioBattery_LoadDesc>
+  <BioBattery_CannotLoad>Нельзя загрузить</BioBattery_CannotLoad>
+  <BioBattery_NoCarrier>некому нести эту пешку</BioBattery_NoCarrier>
+
+</LanguageData>

@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace BioBatareika;
+
+/// <summary>
+/// A cryptosleep-style casket that produces power while a living pawn sleeps inside.
+/// Occupants are held in stasis (no needs, no aging) and wake up gently, without cryptosleep sickness.
+/// </summary>
+public class Building_BioBattery : Building_CryptosleepCasket
+{
+    public CompBioBatteryPower PowerComp => GetComp<CompBioBatteryPower>();
+
+    /// <summary>
+    /// Gentle eject: no cryptosickness, no slime — the bio-battery wakes people up nicely.
+    /// Replicates Building_Casket.EjectContents (skipping the vanilla cryptosleep sickness).
+    /// </summary>
+    public override void EjectContents()
+    {
+        Pawn pawn = ContainedThing as Pawn;
+        if (pawn != null && pawn.RaceProps.IsFlesh)
+        {
+            PawnComponentsUtility.AddComponentsForSpawn(pawn);
+        }
+        if (!Destroyed)
+        {
+            SoundDefOf.CryptosleepCasket_Eject.PlayOneShot(SoundInfo.InMap(new TargetInfo(Position, Map)));
+        }
+        innerContainer.TryDropAll(InteractionCell, Map, ThingPlaceMode.Near);
+        contentsKnown = true;
+    }
+
+    public override IEnumerable<Gizmo> GetGizmos()
+    {
+        foreach (Gizmo gizmo in base.GetGizmos())
+        {
+            yield return gizmo;
+        }
+
+        if (Faction == Faction.OfPlayer && !Destroyed && innerContainer.Count == 0)
+        {
+            Command_Target load = new Command_Target
+            {
+                defaultLabel = "BioBattery_LoadLabel".Translate(),
+                defaultDesc = "BioBattery_LoadDesc".Translate(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/LoadTransporter", reportFailure: false)
+                       ?? ContentFinder<Texture2D>.Get("UI/Commands/PodEject"),
+                targetingParams = new TargetingParameters
+                {
+                    canTargetPawns = true,
+                    canTargetHumans = true,
+                    canTargetAnimals = false,
+                    canTargetMechs = false,
+                    canTargetBuildings = false,
+                    validator = delegate (TargetInfo t)
+                    {
+                        Pawn pawn = t.Thing as Pawn;
+                        if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.IsColonist)
+                        {
+                            return false;
+                        }
+                        // Prisoners, hostiles, guests and any downed pawn can be loaded.
+                        return pawn.Downed
+                            || pawn.IsPrisonerOfColony
+                            || pawn.HostFaction != null
+                            || pawn.Faction.HostileTo(Faction.OfPlayer);
+                    }
+                },
+                action = delegate (LocalTargetInfo target)
+                {
+                    TryOrderLoad(target);
+                }
+            };
+            yield return load;
+        }
+    }
+
+    private void TryOrderLoad(LocalTargetInfo target)
+    {
+        Pawn takee = target.Thing as Pawn;
+        if (takee == null || !Spawned)
+        {
+            return;
+        }
+
+        // Find a colonist who can reach and reserve the target.
+        Pawn carrier = null;
+        float bestDist = float.MaxValue;
+        foreach (Pawn colonist in Map.mapPawns.FreeColonistsSpawned)
+        {
+            if (colonist.Downed || colonist.InMentalState)
+            {
+                continue;
+            }
+            if (!colonist.CanReserveAndReach(takee, PathEndMode.OnCell, Danger.Deadly, 1, -1, null, ignoreOtherReservations: true))
+            {
+                continue;
+            }
+            float dist = colonist.Position.DistanceToSquared(takee.Position);
+            if (dist < bestDist)
+            {
+                bestDist = dist;
+                carrier = colonist;
+            }
+        }
+
+        if (carrier == null)
+        {
+            Messages.Message("BioBattery_CannotLoad".Translate() + ": " + "BioBattery_NoCarrier".Translate(),
+                takee, MessageTypeDefOf.RejectInput, historical: false);
+            return;
+        }
+
+        if (!carrier.CanReserveAndReach(this, PathEndMode.InteractionCell, Danger.Deadly, 1, -1, null, ignoreOtherReservations: true))
+        {
+            Messages.Message("BioBattery_CannotLoad".Translate() + ": " + "CannotReach".Translate(),
+                this, MessageTypeDefOf.RejectInput, historical: false);
+            return;
+        }
+
+        Job job = JobMaker.MakeJob(BioBatteryJobDefOf.BioBattery_LoadPawn, takee, this);
+        job.count = 1;
+        carrier.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+    }
+}
+
+[DefOf]
+public static class BioBatteryJobDefOf
+{
+    public static JobDef BioBattery_LoadPawn;
+
+    static BioBatteryJobDefOf()
+    {
+        DefOfHelper.EnsureInitializedInCtor(typeof(BioBatteryJobDefOf));
+    }
+}

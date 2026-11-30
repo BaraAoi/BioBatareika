@@ -1,0 +1,56 @@
+name: Build mod
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore
+        run: dotnet restore BioBattery.csproj
+
+      - name: Build (Release)
+        run: dotnet build BioBattery.csproj -c Release --no-restore
+
+      - name: Verify assembly
+        run: test -f Assemblies/BioBatareika.dll
+
+      - name: Validate XML
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          files = glob.glob('About/*.xml') + glob.glob('Defs/**/*.xml', recursive=True) + glob.glob('Languages/**/*.xml', recursive=True)
+          assert files, 'no XML found'
+          for f in files:
+              ET.parse(f)
+              print('OK', f)
+          EOF
+
+      - name: Zip mod package
+        run: |
+          mkdir -p package
+          cp -r About Defs Languages Textures package/
+          cp -r Assemblies package/
+          cd package && zip -r "../BioBatareika-${{ github.sha }}.zip" . && cd ..
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BioBatareika-${{ github.sha }}
+          path: BioBatareika-*.zip
+          retention-days: 30

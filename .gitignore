@@ -1,0 +1,9 @@
+# Build output
+Assemblies/
+bin/
+obj/
+*.user
+
+# OS junk
+.DS_Store
+Thumbs.db
