@@ -4,6 +4,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using Verse.AI;
+using Verse.Sound;
 
 namespace BioBatareika;
 
@@ -13,8 +14,6 @@ namespace BioBatareika;
 /// </summary>
 public class Building_BioBattery : Building_CryptosleepCasket
 {
-    public CompBioBatteryPower PowerComp => GetComp<CompBioBatteryPower>();
-
     /// <summary>
     /// Gentle eject: no cryptosickness, no slime — the bio-battery wakes people up nicely.
     /// Replicates Building_Casket.EjectContents (skipping the vanilla cryptosleep sickness).
