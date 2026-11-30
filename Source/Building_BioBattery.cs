@@ -68,7 +68,7 @@ public class Building_BioBattery : Building_CryptosleepCasket
         {
             return;
         }
-        bool wantsToRun = !IsBrokenDown() && FlickUtility.WantsToBeOn(this);
+        bool wantsToRun = !this.IsBrokenDown() && FlickUtility.WantsToBeOn(this);
         if (wantsToRun && !cachedPowerTrader.PowerOn)
         {
             // same guard as vanilla CompPowerPlant.PostSpawnSetup
