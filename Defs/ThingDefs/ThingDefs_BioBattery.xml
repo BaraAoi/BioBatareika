@@ -4,11 +4,12 @@
   <ThingDef ParentName="BaseBuildingBase">
     <defName>BioBattery</defName>
     <label>bio-battery</label>
-    <description>A vertical stasis capsule that converts the life processes of a suspended living being into electricity. While a humanlike pawn sleeps inside, the pod produces 2000 W. A pawn is a consumable fuel cell: ~60 days (one year) of continuous running fully drains a pawn, so keep a rotation going. Colonists can enter voluntarily; prisoners, hostiles and downed pawns are loaded by a warden using the "Load pawn" gizmo. Flick the switch off to pause the drain.\n\n"The organics complain. The lights stay on."</description>
+    <description>A compact stasis capsule that converts the life processes of a suspended living being into electricity. While a humanlike pawn sleeps inside, the pod produces 2000 W. A pawn is a consumable fuel cell: ~60 days (one year) of continuous running fully drains a pawn, so keep a rotation going. Colonists can enter voluntarily; prisoners, hostiles and downed pawns are loaded by a warden using the "Load pawn" gizmo. Flick the switch off to pause the drain.\n\n"The organics complain. The lights stay on."</description>
     <thingClass>BioBatareika.Building_BioBattery</thingClass>
     <category>Building</category>
     <altitudeLayer>Building</altitudeLayer>
-    <rotatable>false</rotatable>
+    <tickerType>Normal</tickerType>
+    <rotatable>true</rotatable>
     <selectable>true</selectable>
     <drawerType>MapMeshAndRealTime</drawerType>
     <castEdgeShadows>true</castEdgeShadows>
@@ -18,27 +19,27 @@
     <blockWind>true</blockWind>
     <blockLight>true</blockLight>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
-    <size>(1, 2)</size>
+    <size>(1, 1)</size>
     <graphicData>
       <texPath>Things/Building/Misc/BioBattery/BioBattery</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1.35, 2.7)</drawSize>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.6, 1.6)</drawSize>
       <shadowData>
-        <volume>(0.65, 0.75, 2.1)</volume>
-        <offset>(0, 0, -0.05)</offset>
+        <volume>(0.55, 0.75, 0.9)</volume>
+        <offset>(0, 0, 0)</offset>
       </shadowData>
     </graphicData>
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0, 0, -1)</interactionCellOffset>
     <statBases>
-      <WorkToBuild>2400</WorkToBuild>
-      <MaxHitPoints>250</MaxHitPoints>
+      <WorkToBuild>1600</WorkToBuild>
+      <MaxHitPoints>200</MaxHitPoints>
       <Flammability>0.5</Flammability>
-      <Mass>40</Mass>
+      <Mass>25</Mass>
     </statBases>
     <costList>
-      <Steel>120</Steel>
-      <ComponentIndustrial>6</ComponentIndustrial>
+      <Steel>90</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
     </costList>
     <constructEffect>ConstructMetal</constructEffect>
     <designationCategory MayRequire="Ludeon.RimWorld.Biotech">Biotech</designationCategory>
@@ -58,7 +59,7 @@
     </comps>
     <building>
       <isPlayerEjectable>true</isPlayerEjectable>
-      <uninstallWork>1600</uninstallWork>
+      <uninstallWork>1200</uninstallWork>
     </building>
   </ThingDef>
 
