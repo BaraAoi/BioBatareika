@@ -4,8 +4,8 @@
   <HediffDef>
     <defName>BioBatteryDrain</defName>
     <label>bio-drain</label>
-    <description>This pawn is being used as living fuel by a bio-battery. While the pod is running, their life force is steadily drained to produce power. When fully drained (about 60 days of continuous running), the pawn dies. The drain pauses while the pod is switched off and does not progress outside the pod.</description>
-    <hediffClass>Hediff</hediffClass>
+    <description>This pawn is being used as living fuel by a bio-battery. Their life force is steadily drained to produce power, weakening them in progressively worse stages. When fully drained, the pawn dies. The drain only progresses while the pod is running; partial drain slowly recovers (about 30 days from full) when the pawn is not inside a running pod.</description>
+    <hediffClass>BioBatareika.Hediff_BioBatteryDrain</hediffClass>
     <isBad>true</isBad>
     <tendable>false</tendable>
     <makesAlert>false</makesAlert>
@@ -15,8 +15,78 @@
     <lethalSeverity>1.0</lethalSeverity>
     <stages>
       <li>
-        <label>life force drained</label>
+        <label>minor drain</label>
         <minSeverity>0</minSeverity>
+        <painOffset>0.03</painOffset>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>-0.05</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <label>drained</label>
+        <minSeverity>0.15</minSeverity>
+        <painOffset>0.12</painOffset>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>-0.10</offset>
+          </li>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.10</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <label>heavily drained</label>
+        <minSeverity>0.4</minSeverity>
+        <painOffset>0.25</painOffset>
+        <hungerRateFactor>1.25</hungerRateFactor>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>-0.20</offset>
+          </li>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.15</offset>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.10</offset>
+          </li>
+          <li>
+            <capacity>BloodFiltration</capacity>
+            <offset>-0.10</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <label>critically drained</label>
+        <minSeverity>0.7</minSeverity>
+        <painOffset>0.4</painOffset>
+        <hungerRateFactor>1.4</hungerRateFactor>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>-0.35</offset>
+          </li>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.25</offset>
+          </li>
+          <li>
+            <capacity>BloodPumping</capacity>
+            <offset>-0.20</offset>
+          </li>
+          <li>
+            <capacity>BloodFiltration</capacity>
+            <offset>-0.15</offset>
+          </li>
+        </capMods>
       </li>
     </stages>
   </HediffDef>

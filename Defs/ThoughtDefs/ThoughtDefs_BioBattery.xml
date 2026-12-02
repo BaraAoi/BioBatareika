@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThoughtDef>
+    <defName>BioBatteryDrainedThought</defName>
+    <thoughtClass>RimWorld.ThoughtWorker_Hediff</thoughtClass>
+    <hediff>BioBatteryDrain</hediff>
+    <stages>
+      <li>
+        <label>minor bio-drain</label>
+        <baseMoodEffect>-4</baseMoodEffect>
+      </li>
+      <li>
+        <label>drained as bio-fuel</label>
+        <baseMoodEffect>-9</baseMoodEffect>
+      </li>
+      <li>
+        <label>heavily drained as bio-fuel</label>
+        <baseMoodEffect>-14</baseMoodEffect>
+      </li>
+      <li>
+        <label>critically drained as bio-fuel</label>
+        <baseMoodEffect>-18</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

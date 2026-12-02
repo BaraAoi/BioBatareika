@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <BioBatteryDrainedThought.stages.0.label>лёгкий био-расход</BioBatteryDrainedThought.stages.0.label>
+  <BioBatteryDrainedThought.stages.1.label>пешку пилят как батарейку</BioBatteryDrainedThought.stages.1.label>
+  <BioBatteryDrainedThought.stages.2.label>сильный био-расход</BioBatteryDrainedThought.stages.2.label>
+  <BioBatteryDrainedThought.stages.3.label>критический био-расход</BioBatteryDrainedThought.stages.3.label>
+
+</LanguageData>

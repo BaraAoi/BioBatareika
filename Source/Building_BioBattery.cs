@@ -24,6 +24,11 @@ public class Building_BioBattery : Building_CryptosleepCasket
 
     private Pawn Occupant => ContainedThing as Pawn;
 
+    /// <summary>The pod is switched on, not broken down, and actively producing power.</summary>
+    public bool IsRunning => cachedPowerTrader != null
+        && cachedPowerTrader.PowerOn
+        && cachedPowerTrader.PowerOutput > 0f;
+
     public override void SpawnSetup(Map map, bool respawningAfterLoad)
     {
         base.SpawnSetup(map, respawningAfterLoad);
@@ -40,7 +45,7 @@ public class Building_BioBattery : Building_CryptosleepCasket
         base.TickInterval(delta);
         UpdatePowerOutput();
         Pawn occupant = Occupant;
-        if (cachedPowerTrader == null || !cachedPowerTrader.PowerOn || cachedPowerTrader.PowerOutput <= 0f)
+        if (!IsRunning)
         {
             return; // pod not running: no drain while paused
         }
