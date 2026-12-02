@@ -4,20 +4,27 @@
   <HediffDef>
     <defName>BioBatteryDrain</defName>
     <label>bio-drain</label>
-    <description>This pawn is being used as living fuel by a bio-battery. Their life force is steadily drained to produce power, weakening them in progressively worse stages. When fully drained, the pawn dies. The drain only progresses while the pod is running; partial drain slowly recovers (about 30 days from full) when the pawn is not inside a running pod.</description>
+    <description>This pawn is being used as living fuel by a bio-battery. Their life force is steadily drained to produce power, weakening them in progressively worse stages. When fully drained, the pawn dies. The drain only progresses while the pod is running. Partial drain slowly recovers (about 60 days from full severity), but ONLY under constant medical care: the treatment wears off after a day and a doctor must re-tend the pawn regularly. Drained pawns burn extra food while recovering.</description>
     <hediffClass>BioBatareika.Hediff_BioBatteryDrain</hediffClass>
     <isBad>true</isBad>
-    <tendable>false</tendable>
+    <tendable>true</tendable>
     <makesAlert>false</makesAlert>
     <initialSeverity>0.0001</initialSeverity>
     <minSeverity>0</minSeverity>
     <maxSeverity>1.0</maxSeverity>
     <lethalSeverity>1.0</lethalSeverity>
+    <comps>
+      <li Class="HediffCompProperties_TendDuration">
+        <baseTendDurationHours>24</baseTendDurationHours>
+        <severityPerDayTended>0</severityPerDayTended>
+      </li>
+    </comps>
     <stages>
       <li>
         <label>minor drain</label>
         <minSeverity>0</minSeverity>
         <painOffset>0.03</painOffset>
+        <hungerRateFactor>1.10</hungerRateFactor>
         <capMods>
           <li>
             <capacity>Consciousness</capacity>
@@ -29,6 +36,7 @@
         <label>drained</label>
         <minSeverity>0.15</minSeverity>
         <painOffset>0.12</painOffset>
+        <hungerRateFactor>1.20</hungerRateFactor>
         <capMods>
           <li>
             <capacity>Consciousness</capacity>
@@ -44,7 +52,7 @@
         <label>heavily drained</label>
         <minSeverity>0.4</minSeverity>
         <painOffset>0.25</painOffset>
-        <hungerRateFactor>1.25</hungerRateFactor>
+        <hungerRateFactor>1.30</hungerRateFactor>
         <capMods>
           <li>
             <capacity>Consciousness</capacity>
@@ -68,7 +76,7 @@
         <label>critically drained</label>
         <minSeverity>0.7</minSeverity>
         <painOffset>0.4</painOffset>
-        <hungerRateFactor>1.4</hungerRateFactor>
+        <hungerRateFactor>1.40</hungerRateFactor>
         <capMods>
           <li>
             <capacity>Consciousness</capacity>

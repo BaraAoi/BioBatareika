@@ -5,13 +5,18 @@ using Verse;
 namespace BioBatareika;
 
 /// <summary>
-/// Bio-drain hediff: while the pawn is inside a RUNNING bio-battery the pod itself
-/// raises severity (see Building_BioBattery.TickInterval). Everywhere else — including
-/// inside a switched-off pod — the drain slowly recovers (~30 days from full severity).
+/// Bio-drain hediff. While the pawn is inside a RUNNING bio-battery the pod itself
+/// raises severity (see Building_BioBattery.TickInterval). Everywhere else the drain
+/// slowly recovers (~60 days from full) — but ONLY under constant medical care:
+/// with the vanilla HediffComp_TendDuration the treatment expires after 24 hours,
+/// and recovery only progresses while the hediff is actively tended.
+/// Recovering pawns also burn extra food (hungerRateFactor on every stage).
 /// </summary>
-public class Hediff_BioBatteryDrain : Hediff
+public class Hediff_BioBatteryDrain : HediffWithComps
 {
-    private const float RecoveryDays = 30f;
+    public const float RecoveryDays = 60f;
+
+    public HediffComp_TendDuration TendComp => this.TryGetComp<HediffComp_TendDuration>();
 
     public override void TickInterval(int delta)
     {
@@ -24,6 +29,11 @@ public class Hediff_BioBatteryDrain : Hediff
         if (inRunningPod)
         {
             return; // the pod drives severity while it runs
+        }
+        HediffComp_TendDuration tendComp = TendComp;
+        if (tendComp == null || !tendComp.IsTended)
+        {
+            return; // no active treatment: recovery is paused
         }
         float recoverTicksTotal = Mathf.Max(1f, RecoveryDays * 60000f);
         Severity = Mathf.Max(0f, Severity - delta / recoverTicksTotal);
