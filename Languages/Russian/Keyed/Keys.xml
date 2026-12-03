@@ -7,5 +7,8 @@
   <BioBattery_NoCarrier>некому нести эту пешку</BioBattery_NoCarrier>
   <BioBattery_DrainInspect>Истощение пешки: {0} (осталось ~{1} дн. топлива)</BioBattery_DrainInspect>
   <BioBattery_Depleted>{0} полностью израсходован биобатарейкой</BioBattery_Depleted>
+  <BioBattery_TipDraining>АКТИВНЫЙ РАСХОД: {0} (полное истощение через ~{1} дн.)</BioBattery_TipDraining>
+  <BioBattery_TipRecovering>ВОССТАНОВЛЕНИЕ ИДЁТ: израсходовано {0} (осталось ~{1} дн.)\nУход активен, следующее лечение через {2}</BioBattery_TipRecovering>
+  <BioBattery_TipPaused>ВОССТАНОВЛЕНИЕ ОСТАНОВЛЕНО: израсходовано {0} (топлива осталось ~{1} дн.)\nНужен врач: лечение раз в сутки запускает восстановление</BioBattery_TipPaused>
 
 </LanguageData>

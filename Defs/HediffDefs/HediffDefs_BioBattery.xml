@@ -18,6 +18,9 @@
         <baseTendDurationHours>24</baseTendDurationHours>
         <severityPerDayTended>0</severityPerDayTended>
       </li>
+      <li Class="BioBatareika.HediffCompProperties_BioBatteryCare">
+        <careDurationHours>24</careDurationHours>
+      </li>
     </comps>
     <stages>
       <li>
