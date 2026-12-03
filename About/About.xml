@@ -6,10 +6,19 @@
   <supportedVersions>
     <li>1.6</li>
   </supportedVersions>
-  <modVersion IgnoreIfNoMatchingField="True">1.4.2</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.5.0</modVersion>
   <loadAfter>
     <li>Ludeon.RimWorld.Biotech</li>
+    <li>brrainz.harmony</li>
   </loadAfter>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/818773962</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
   <description>Bio Batareika — мод про то, как пешки превращаются в электричество.
 
 Стройте биобатарейку (компактная 1×1, доступна сразу, без исследований, можно вращать), загружайте в неё пешку — и пока та спит в стазисе, капсула выдаёт 2000 Вт чистой биоэнергии.
@@ -24,6 +33,7 @@
 - Восстановление: ~60 дней с полного, но только под постоянным уходом — лечение спадает через сутки, врач должен регулярно лечить пешку заново. Без доктора истощение «замораживается» на месте. Прогресс виден в подсказке хедиффа (наведи на «био-истощение» во вкладке здоровья).
 - Пешка в стазисе: не ест, не спит, не стареет, не ломается психологически.
 - Капсулу можно включать/выключать рубильником, у неё светится зелёным "сердце", когда вырабатывает энергию.
+- Пешки в капсуле (колонисты и рабы) скрываются из верхней панели колонистов, чтобы не мозолили глаза. Для этого нужен мод Harmony: без него всё остальное работает, но скрытия нет.
 - Пробуждение мягкое: без криоболезни и без урона.
 
 Не требует DLC.
