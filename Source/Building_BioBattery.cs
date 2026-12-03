@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -195,7 +196,28 @@ public class Building_BioBattery : Building_CryptosleepCasket
             return;
         }
 
-        // Find a colonist who can reach and reserve the target.
+        if (!takee.Downed)
+        {
+            if (takee.IsPrisonerOfColony || takee.HostFaction != null)
+            {
+                // Standing prisoners and guests walk themselves in — vanilla
+                // cryptosleep UX (carrying standing pawns is not a vanilla mechanic).
+                if (!takee.CanReach(this, PathEndMode.InteractionCell, Danger.Deadly))
+                {
+                    Messages.Message("BioBattery_CannotLoad".Translate() + ": " + "CannotUseNoPath".Translate(),
+                        this, MessageTypeDefOf.RejectInput, historical: false);
+                    return;
+                }
+                Job enterJob = JobMaker.MakeJob(JobDefOf.EnterCryptosleepCasket, this);
+                takee.jobs.TryTakeOrderedJob(enterJob, JobTag.Misc);
+                return;
+            }
+            Messages.Message("BioBattery_CannotLoad".Translate() + ": " + "BioBattery_MustBeDowned".Translate(),
+                takee, MessageTypeDefOf.RejectInput, historical: false);
+            return;
+        }
+
+        // Downed pawn: a colonist carries them to the pod.
         Pawn carrier = null;
         float bestDist = float.MaxValue;
         foreach (Pawn colonist in Map.mapPawns.FreeColonistsSpawned)
@@ -233,6 +255,42 @@ public class Building_BioBattery : Building_CryptosleepCasket
         Job job = JobMaker.MakeJob(BioBatteryJobDefOf.BioBattery_LoadPawn, takee, this);
         job.count = 1;
         carrier.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+    }
+
+    private static List<ThingDef> cachedBioBatteryDefs;
+
+    /// <summary>
+    /// Closest empty bio-battery the traveler can reach and reserve.
+    /// Modeled after vanilla Building_CryptosleepCasket.FindCryptosleepCasketFor.
+    /// </summary>
+    public static Building_BioBattery FindBioBatteryFor(Pawn p, Pawn traveler, bool ignoreOtherReservations = false)
+    {
+        if (cachedBioBatteryDefs == null)
+        {
+            cachedBioBatteryDefs = DefDatabase<ThingDef>.AllDefs
+                .Where(d => d.thingClass == typeof(Building_BioBattery)).ToList();
+        }
+        foreach (ThingDef def in cachedBioBatteryDefs)
+        {
+            bool queuing = KeyBindingDefOf.QueueOrder.IsDownEvent;
+            Building_BioBattery pod = (Building_BioBattery)GenClosest.ClosestThingReachable(
+                p.PositionHeld, p.MapHeld, ThingRequest.ForDef(def), PathEndMode.InteractionCell,
+                TraverseParms.For(traveler), 9999f, Validator);
+            if (pod != null)
+            {
+                return pod;
+            }
+
+            bool Validator(Thing x)
+            {
+                if (!((Building_BioBattery)x).HasAnyContents && (!queuing || !traveler.HasReserved(x)))
+                {
+                    return traveler.CanReserve(x, 1, -1, null, ignoreOtherReservations);
+                }
+                return false;
+            }
+        }
+        return null;
     }
 }
 

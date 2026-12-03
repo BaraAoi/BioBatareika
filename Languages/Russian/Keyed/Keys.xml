@@ -10,5 +10,9 @@
   <BioBattery_TipDraining>АКТИВНЫЙ РАСХОД: {0} (полное истощение через ~{1} дн.)</BioBattery_TipDraining>
   <BioBattery_TipRecovering>ВОССТАНОВЛЕНИЕ ИДЁТ: израсходовано {0} (осталось ~{1} дн.)\nУход активен, следующее лечение через {2}</BioBattery_TipRecovering>
   <BioBattery_TipPaused>ВОССТАНОВЛЕНИЕ ОСТАНОВЛЕНО: израсходовано {0} (топлива осталось ~{1} дн.)\nНужен врач: лечение раз в сутки запускает восстановление</BioBattery_TipPaused>
+  <BioBattery_CarryLabel>Отнести {0} в биобатарейку</BioBattery_CarryLabel>
+  <BioBattery_SelfEnterLabel>Приказать {0} зайти в биобатарейку</BioBattery_SelfEnterLabel>
+  <BioBattery_NoFreePod>нет свободной доступной биобатарейки</BioBattery_NoFreePod>
+  <BioBattery_MustBeDowned>цель нужно сначала сбить с ног</BioBattery_MustBeDowned>
 
 </LanguageData>

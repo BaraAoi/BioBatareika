@@ -10,5 +10,9 @@
   <BioBattery_TipDraining>ACTIVE DRAIN: {0} (fully drained in ~{1} days)</BioBattery_TipDraining>
   <BioBattery_TipRecovering>RECOVERING: {0} drained (~{1} days left)\nCare active, next treatment in {2}</BioBattery_TipRecovering>
   <BioBattery_TipPaused>RECOVERY PAUSED: {0} drained (~{1} days of drain left)\nNeeds a doctor: treatment every 24h starts recovery</BioBattery_TipPaused>
+  <BioBattery_CarryLabel>Carry {0} to bio-battery</BioBattery_CarryLabel>
+  <BioBattery_SelfEnterLabel>Order {0} into bio-battery</BioBattery_SelfEnterLabel>
+  <BioBattery_NoFreePod>no free reachable bio-battery</BioBattery_NoFreePod>
+  <BioBattery_MustBeDowned>target must be downed first</BioBattery_MustBeDowned>
 
 </LanguageData>
