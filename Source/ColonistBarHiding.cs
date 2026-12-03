@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -10,45 +9,77 @@ using Verse;
 namespace BioBatareika;
 
 /// <summary>
-/// Soft Harmony bootstrap: if the Harmony mod is installed, pawns inside bio-batteries
-/// (colonists, slaves — anything alive in the pod) are hidden from the top colonist bar.
-/// Without Harmony the mod still works, just without the hiding.
+/// Hides pawns held inside bio-batteries (colonists, slaves — anything alive in a pod)
+/// from the top colonist bar. Patching is done through pure reflection so the mod loads
+/// and works even when the Harmony mod is absent — hiding is then simply disabled.
+/// Never reference HarmonyLib types here: on .NET 472 the JIT resolves every type used
+/// in a method before running it, which would crash the game without Harmony installed.
 /// </summary>
 [StaticConstructorOnStartup]
 internal static class ColonistBarHiding
 {
-    private static readonly FieldInfo CachedDrawLocsField = AccessTools.Field(typeof(ColonistBar), "cachedDrawLocs");
-    private static readonly FieldInfo CachedScaleField = AccessTools.Field(typeof(ColonistBar), "cachedScale");
-    private static readonly FieldInfo DrawLocsFinderField = AccessTools.Field(typeof(ColonistBar), "drawLocsFinder");
-    private static readonly FieldInfo CachedReorderableGroupsField = AccessTools.Field(typeof(ColonistBar), "cachedReorderableGroups");
-    private static readonly MethodInfo CalculateDrawLocsMethod = AccessTools.Method(typeof(ColonistBarDrawLocsFinder), "CalculateDrawLocs");
+    private static bool patchAttempted;
 
     static ColonistBarHiding()
     {
-        // Pure-reflection guard: this type must not reference Harmony types unless they exist.
-        if (Type.GetType("HarmonyLib.Harmony, 0Harmony", throwOnError: false) == null
-            && Type.GetType("HarmonyLib.Harmony, Harmony", throwOnError: false) == null)
-        {
-            Log.Warning("Bio Batareika: Harmony not found (mod 'Harmony' by Brrainz). Pawns inside bio-batteries will still be shown in the colonist bar. Everything else works fine.");
-            return;
-        }
         try
         {
-            Apply();
-            Log.Message("Bio Batareika: colonist bar hiding active (pawns inside pods are hidden).");
+            TryPatch();
         }
         catch (Exception e)
         {
-            Log.Error("Bio Batareika: failed to patch the colonist bar: " + e);
+            Log.Warning("Bio Batareika: hiding pod occupants from the colonist bar failed (" + e.GetType().Name + ": " + e.Message + "). Everything else keeps working.");
         }
     }
 
-    private static void Apply()
+    private static void TryPatch()
     {
-        Harmony harmony = new Harmony("baraaoi.biobatareika");
-        harmony.Patch(
-            AccessTools.Method(typeof(ColonistBar), "CheckRecacheEntries"),
-            postfix: new HarmonyMethod(typeof(ColonistBarHiding), nameof(CheckRecacheEntriesPostfix)));
+        if (patchAttempted)
+        {
+            return;
+        }
+        patchAttempted = true;
+
+        Assembly harmonyAsm;
+        try
+        {
+            harmonyAsm = Assembly.Load("0Harmony");
+        }
+        catch
+        {
+            Log.Warning("Bio Batareika: мод Harmony не найден — пешки в капсулах останутся видимыми в верхней панели колонистов. Всё остальное работает.");
+            return;
+        }
+
+        Type harmonyType = harmonyAsm.GetType("HarmonyLib.Harmony");
+        Type harmonyMethodType = harmonyAsm.GetType("HarmonyLib.HarmonyMethod");
+        if (harmonyType == null || harmonyMethodType == null)
+        {
+            Log.Warning("Bio Batareika: не удалось найти типы Harmony — скрытие из панели отключено. Всё остальное работает.");
+            return;
+        }
+
+        MethodInfo postfix = typeof(ColonistBarHiding)
+            .GetMethod(nameof(CheckRecacheEntriesPostfix), BindingFlags.Public | BindingFlags.Static);
+        MethodInfo original = typeof(ColonistBar)
+            .GetMethod("CheckRecacheEntries", BindingFlags.NonPublic | BindingFlags.Instance);
+        if (postfix == null || original == null)
+        {
+            Log.Warning("Bio Batareika: ColonistBar.CheckRecacheEntries not found — hiding disabled.");
+            return;
+        }
+
+        object harmony = Activator.CreateInstance(harmonyType, "baraaoi.biobatareika");
+        object harmonyMethod = Activator.CreateInstance(harmonyMethodType, postfix);
+        MethodInfo patchMethod = harmonyType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+            .FirstOrDefault(m => m.Name == "Patch" && m.GetParameters().Length == 6);
+        if (patchMethod == null)
+        {
+            Log.Warning("Bio Batareika: Harmony.Patch not found — hiding disabled.");
+            return;
+        }
+        patchMethod.Invoke(harmony, new object[] { original, null, harmonyMethod, null, null, null });
+        Log.Message("Bio Batareika: пешки в биобатарейках скрываются из верхней панели колонистов.");
     }
 
     public static void CheckRecacheEntriesPostfix(ColonistBar __instance)
@@ -61,6 +92,20 @@ internal static class ColonistBarHiding
         {
             Log.ErrorOnce("Bio Batareika colonist bar filter error: " + e, 774011);
         }
+    }
+
+    private static bool ResolveTargets(out FieldInfo cachedDrawLocs, out FieldInfo cachedScale, out FieldInfo drawLocsFinder,
+        out FieldInfo cachedReorderableGroups, out MethodInfo calculateDrawLocs)
+    {
+        cachedDrawLocs = typeof(ColonistBar).GetField("cachedDrawLocs", BindingFlags.NonPublic | BindingFlags.Instance);
+        cachedScale = typeof(ColonistBar).GetField("cachedScale", BindingFlags.NonPublic | BindingFlags.Instance);
+        drawLocsFinder = typeof(ColonistBar).GetField("drawLocsFinder", BindingFlags.NonPublic | BindingFlags.Instance);
+        cachedReorderableGroups = typeof(ColonistBar).GetField("cachedReorderableGroups", BindingFlags.NonPublic | BindingFlags.Instance);
+        calculateDrawLocs = typeof(ColonistBarDrawLocsFinder)
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+            .FirstOrDefault(m => m.Name == "CalculateDrawLocs" && m.GetParameters().Length == 3);
+        return cachedDrawLocs != null && cachedScale != null && drawLocsFinder != null
+            && cachedReorderableGroups != null && calculateDrawLocs != null;
     }
 
     private static void FilterEntries(ColonistBar bar)
@@ -81,6 +126,13 @@ internal static class ColonistBarHiding
             }
         }
         if (!any)
+        {
+            return;
+        }
+
+        if (!ResolveTargets(out FieldInfo cachedDrawLocsField, out FieldInfo cachedScaleField,
+            out FieldInfo drawLocsFinderField, out FieldInfo cachedReorderableGroupsField,
+            out MethodInfo calculateDrawLocsMethod))
         {
             return;
         }
@@ -119,7 +171,7 @@ internal static class ColonistBarHiding
             entries.Add(e);
         }
 
-        List<int> reorderable = (List<int>)CachedReorderableGroupsField.GetValue(bar);
+        List<int> reorderable = (List<int>)cachedReorderableGroupsField.GetValue(bar);
         reorderable.Clear();
         foreach (ColonistBar.Entry e in kept)
         {
@@ -127,11 +179,11 @@ internal static class ColonistBarHiding
         }
 
         int groupsCount = kept.Count > 0 ? kept.Max(e => e.group) + 1 : 0;
-        ColonistBarDrawLocsFinder finder = (ColonistBarDrawLocsFinder)DrawLocsFinderField.GetValue(bar);
-        List<Vector2> drawLocs = (List<Vector2>)CachedDrawLocsField.GetValue(bar);
+        ColonistBarDrawLocsFinder finder = (ColonistBarDrawLocsFinder)drawLocsFinderField.GetValue(bar);
+        List<Vector2> drawLocs = (List<Vector2>)cachedDrawLocsField.GetValue(bar);
         object[] args = { drawLocs, null, groupsCount };
-        CalculateDrawLocsMethod.Invoke(finder, args);
-        CachedScaleField.SetValue(bar, (float)args[1]);
+        calculateDrawLocsMethod.Invoke(finder, args);
+        cachedScaleField.SetValue(bar, (float)args[1]);
 
         bar.drawer.Notify_RecachedEntries();
     }

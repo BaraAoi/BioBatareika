@@ -4,7 +4,7 @@
     <TargetFramework>net472</TargetFramework>
     <RootNamespace>BioBatareika</RootNamespace>
     <AssemblyName>BioBatareika</AssemblyName>
-    <Version>1.5.0</Version>
+    <Version>1.5.1</Version>
     <OutputPath>Assemblies</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
@@ -17,8 +17,9 @@
   <ItemGroup>
     <!-- RimWorld 1.6 reference assemblies (signatures only, no game code) -->
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.*" />
-    <!-- Harmony: compile-time only; at runtime the game uses the Harmony mod's assembly -->
-    <PackageReference Include="Lib.Harmony" Version="2.2.2" ExcludeAssets="runtime" />
+    <!-- NOTE: Harmony is used via pure reflection (Source/ColonistBarHiding.cs).
+         Do NOT add a compile-time Harmony reference: JIT would resolve HarmonyLib
+         types at startup and crash the game when the player lacks the Harmony mod. -->
   </ItemGroup>
 
 </Project>
