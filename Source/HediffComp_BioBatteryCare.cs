@@ -50,29 +50,32 @@ public class HediffComp_BioBatteryCare : HediffComp
         Scribe_Values.Look(ref careTicksLeft, "bioBatteryCareTicksLeft", 0);
     }
 
-    public override string CompTipStringExtra()
+    public override string CompTipStringExtra
     {
-        if (parent is not Hediff_BioBatteryDrain drain)
+        get
         {
-            return null;
+            if (parent is not Hediff_BioBatteryDrain drain)
+            {
+                return null;
+            }
+            string text;
+            if (drain.InRunningPod)
+            {
+                text = "BioBattery_TipDraining".Translate(drain.Severity.ToStringPercent("F0"),
+                    (drain.Severity * Hediff_BioBatteryDrain.DrainDaysPerPawn).ToString("F1"));
+            }
+            else if (IsCaredFor)
+            {
+                float daysLeft = (1f - drain.Severity) * Hediff_BioBatteryDrain.RecoveryDays;
+                text = "BioBattery_TipRecovering".Translate(drain.Severity.ToStringPercent("F0"),
+                    daysLeft.ToString("F1"), careTicksLeft.ToStringTicksToPeriod());
+            }
+            else
+            {
+                text = "BioBattery_TipPaused".Translate(drain.Severity.ToStringPercent("F0"),
+                    (drain.Severity * Hediff_BioBatteryDrain.DrainDaysPerPawn).ToString("F1"));
+            }
+            return text;
         }
-        string text;
-        if (drain.InRunningPod)
-        {
-            text = "BioBattery_TipDraining".Translate(drain.Severity.ToStringPercent("F0"),
-                (drain.Severity * Hediff_BioBatteryDrain.DrainDaysPerPawn).ToString("F1"));
-        }
-        else if (IsCaredFor)
-        {
-            float daysLeft = (1f - drain.Severity) * Hediff_BioBatteryDrain.RecoveryDays;
-            text = "BioBattery_TipRecovering".Translate(drain.Severity.ToStringPercent("F0"),
-                daysLeft.ToString("F1"), careTicksLeft.ToStringTicksToPeriod());
-        }
-        else
-        {
-            text = "BioBattery_TipPaused".Translate(drain.Severity.ToStringPercent("F0"),
-                (drain.Severity * Hediff_BioBatteryDrain.DrainDaysPerPawn).ToString("F1"));
-        }
-        return text;
     }
 }
