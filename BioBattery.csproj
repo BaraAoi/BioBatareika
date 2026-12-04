@@ -20,8 +20,9 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <!-- RimWorld 1.7 reference assemblies (signatures only, no game code) -->
-    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.*" />
+    <!-- RimWorld 1.7 reference assemblies (signatures only, no game code).
+         1.7 builds are still published as -unstable prereleases, hence *-* -->
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.*-*" />
   </ItemGroup>
 
   <!-- NOTE: Harmony is used via pure reflection (Source/ColonistBarHiding.cs, Source/ResponsibleSaves.cs).
