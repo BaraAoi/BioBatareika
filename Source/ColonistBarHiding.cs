@@ -52,8 +52,7 @@ internal static class ColonistBarHiding
         }
 
         Type harmonyType = harmonyAsm.GetType("HarmonyLib.Harmony");
-        Type harmonyMethodType = harmonyAsm.GetType("HarmonyLib.HarmonyMethod");
-        if (harmonyType == null || harmonyMethodType == null)
+        if (harmonyType == null)
         {
             Log.Warning("Bio Batareika: не удалось найти типы Harmony — скрытие из панели отключено. Всё остальное работает.");
             return;
@@ -70,15 +69,11 @@ internal static class ColonistBarHiding
         }
 
         object harmony = Activator.CreateInstance(harmonyType, "baraaoi.biobatareika");
-        object harmonyMethod = Activator.CreateInstance(harmonyMethodType, postfix);
-        MethodInfo patchMethod = harmonyType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
-            .FirstOrDefault(m => m.Name == "Patch" && m.GetParameters().Length == 6);
-        if (patchMethod == null)
+        if (!HarmonyCompat.Patch(harmony, original, postfix))
         {
-            Log.Warning("Bio Batareika: Harmony.Patch not found — hiding disabled.");
+            Log.Warning("Bio Batareika: подходящий Harmony.Patch не найден (Harmony 2.x/3.x не распознан) — скрытие из панели отключено. Всё остальное работает.");
             return;
         }
-        patchMethod.Invoke(harmony, new object[] { original, null, harmonyMethod, null, null, null });
         Log.Message("Bio Batareika: пешки в биобатарейках скрываются из верхней панели колонистов.");
     }
 

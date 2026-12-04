@@ -56,31 +56,31 @@ internal static class ResponsibleSaves
         }
 
         Type harmonyType = harmonyAsm.GetType("HarmonyLib.Harmony");
-        Type harmonyMethodType = harmonyAsm.GetType("HarmonyLib.HarmonyMethod");
-        if (harmonyType == null || harmonyMethodType == null)
+        if (harmonyType == null)
         {
             Log.Warning("Bio Batareika: не удалось найти типы Harmony — автосейв «ответственного режима» отключён.");
             return;
         }
 
-        MethodInfo patchMethod = harmonyType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
-            .FirstOrDefault(m => m.Name == "Patch" && m.GetParameters().Length == 6);
         MethodInfo incidentPostfix = typeof(ResponsibleSaves).GetMethod(nameof(IncidentTryExecutePostfix), BindingFlags.Public | BindingFlags.Static);
         MethodInfo killPostfix = typeof(ResponsibleSaves).GetMethod(nameof(PawnKillPostfix), BindingFlags.Public | BindingFlags.Static);
         MethodInfo incidentOriginal = typeof(IncidentWorker).GetMethod("TryExecute", BindingFlags.Public | BindingFlags.Instance);
         MethodInfo killOriginal = typeof(Pawn).GetMethod("Kill", BindingFlags.Public | BindingFlags.Instance, null,
             new Type[] { typeof(DamageInfo?), typeof(Hediff) }, null);
-        if (patchMethod == null || incidentPostfix == null || killPostfix == null || incidentOriginal == null || killOriginal == null)
+        if (incidentPostfix == null || killPostfix == null || incidentOriginal == null || killOriginal == null)
         {
             Log.Warning("Bio Batareika: responsible-mode patch targets not found — feature disabled.");
             return;
         }
 
         object harmony = Activator.CreateInstance(harmonyType, "baraaoi.biobatareika.responsible");
-        object incidentHarmonyMethod = Activator.CreateInstance(harmonyMethodType, incidentPostfix);
-        object killHarmonyMethod = Activator.CreateInstance(harmonyMethodType, killPostfix);
-        patchMethod.Invoke(harmony, new object[] { incidentOriginal, null, incidentHarmonyMethod, null, null, null });
-        patchMethod.Invoke(harmony, new object[] { killOriginal, null, killHarmonyMethod, null, null, null });
+        bool incidentPatched = HarmonyCompat.Patch(harmony, incidentOriginal, incidentPostfix);
+        bool killPatched = HarmonyCompat.Patch(harmony, killOriginal, killPostfix);
+        if (!incidentPatched || !killPatched)
+        {
+            Log.Warning("Bio Batareika: подходящий Harmony.Patch не найден (Harmony 2.x/3.x не распознан) — автосейв «ответственного режима» отключён. Всё остальное работает.");
+            return;
+        }
         Log.Message("Bio Batareika: автосейв после плохих событий активен (только в мирах, созданных в ответственном/пермадэф-режиме).");
     }
 

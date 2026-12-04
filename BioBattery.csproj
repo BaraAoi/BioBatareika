@@ -5,7 +5,7 @@
     <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <RootNamespace>BioBatareika</RootNamespace>
     <AssemblyName>BioBatareika</AssemblyName>
-    <Version>1.7.0</Version>
+    <Version>1.7.1</Version>
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
