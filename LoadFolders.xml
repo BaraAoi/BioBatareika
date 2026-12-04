@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<loadFolders>
+  <!-- RimWorld 1.6: mod root + 1.6 assemblies (net472) -->
+  <v1.6>
+    <li>/</li>
+    <li>Assemblies/1.6</li>
+  </v1.6>
+  <!-- RimWorld 1.7: mod root + 1.7 assemblies (net10.0) -->
+  <v1.7>
+    <li>/</li>
+    <li>Assemblies/1.7</li>
+  </v1.7>
+</loadFolders>

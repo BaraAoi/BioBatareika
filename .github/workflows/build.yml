@@ -19,22 +19,24 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
 
       - name: Restore
         run: dotnet restore BioBattery.csproj
 
-      - name: Build (Release)
+      - name: Build (Release, net472 + net10.0)
         run: dotnet build BioBattery.csproj -c Release --no-restore
 
-      - name: Verify assembly
-        run: test -f Assemblies/BioBatareika.dll
+      - name: Verify assemblies
+        run: |
+          test -f bin/Release/net472/BioBatareika.dll
+          test -f bin/Release/net10.0/BioBatareika.dll
 
       - name: Validate XML
         run: |
           python3 - <<'EOF'
           import glob, xml.etree.ElementTree as ET
-          files = glob.glob('About/*.xml') + glob.glob('Defs/**/*.xml', recursive=True) + glob.glob('Languages/**/*.xml', recursive=True)
+          files = glob.glob('About/*.xml') + glob.glob('Defs/**/*.xml', recursive=True) + glob.glob('Languages/**/*.xml', recursive=True) + ['LoadFolders.xml']
           assert files, 'no XML found'
           for f in files:
               ET.parse(f)
@@ -43,9 +45,11 @@ jobs:
 
       - name: Zip mod package
         run: |
-          mkdir -p package/BioBatareika
+          mkdir -p package/BioBatareika/Assemblies/1.6 package/BioBatareika/Assemblies/1.7
           cp -r About Defs Languages Textures package/BioBatareika/
-          cp -r Assemblies package/BioBatareika/
+          cp LoadFolders.xml package/BioBatareika/
+          cp bin/Release/net472/BioBatareika.dll package/BioBatareika/Assemblies/1.6/
+          cp bin/Release/net10.0/BioBatareika.dll package/BioBatareika/Assemblies/1.7/
           cd package && zip -r "../BioBatareika-${{ github.sha }}.zip" BioBatareika && cd ..
 
       - name: Upload artifact
@@ -63,13 +67,14 @@ jobs:
           VERSION=$(grep -oP '(?<=<Version>)[^<]+' BioBattery.csproj | head -1)
           TAG="v$VERSION"
           cp "BioBatareika-${{ github.sha }}.zip" BioBatareika.zip
-          NOTES="Готовый мод для RimWorld 1.6.
+          NOTES="Готовый мод для RimWorld 1.6 / 1.7.
 
-          Установка: распакуй архив в RimWorld/Mods/ (внутри уже папка BioBatareika) и включи мод в лаунчере.
+          Установка: распакуй архив в RimWorld/Mods/ (внутри уже папка BioBatareika) и включи мод в лаунчере. Для скрытия пешек из панели и автосейва «ответственного режима» установи мод Harmony.
 
-          - Биобатарейка: 2000 Вт с пешки, доступна сразу (без исследований)
-          - Пешка — расходуемое топливо: ~60 дней (1 игровой год) на полную выработку
-          - Выключатель приостанавливает расход
+          - Биобатарейка: 2000 Вт с пешки, вкладка «Биотех», 1×1, можно вращать
+          - Пешка — расходуемое топливо: ~60 дней (1 игровой год) на полную выработку; стадии истощения с дебаффами; восстановление — 60 дней под постоянным лечением
+          - Пешки в капсуле скрыты из верхней панели колонистов
+          - Автосейв после плохих событий — только в мирах с ответственным (пермадэф) режимом
 
           *Органика жалуется. Свет горит.*"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then

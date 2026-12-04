@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net472</TargetFramework>
+    <!-- net472 = RimWorld 1.6, net10.0 = RimWorld 1.7 (per RimRef) -->
+    <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <RootNamespace>BioBatareika</RootNamespace>
     <AssemblyName>BioBatareika</AssemblyName>
-    <Version>1.6.0</Version>
-    <OutputPath>Assemblies</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>1.7.0</Version>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DebugType>none</DebugType>
@@ -14,12 +14,18 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <!-- RimWorld 1.6 reference assemblies (signatures only, no game code) -->
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.*" />
-    <!-- NOTE: Harmony is used via pure reflection (Source/ColonistBarHiding.cs).
-         Do NOT add a compile-time Harmony reference: JIT would resolve HarmonyLib
-         types at startup and crash the game when the player lacks the Harmony mod. -->
   </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <!-- RimWorld 1.7 reference assemblies (signatures only, no game code) -->
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.*" />
+  </ItemGroup>
+
+  <!-- NOTE: Harmony is used via pure reflection (Source/ColonistBarHiding.cs, Source/ResponsibleSaves.cs).
+       Do NOT add a compile-time Harmony reference: JIT would resolve HarmonyLib
+       types at startup and crash the game when the player lacks the Harmony mod. -->
 
 </Project>

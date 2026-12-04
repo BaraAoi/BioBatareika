@@ -14,8 +14,8 @@
   <BioBattery_SelfEnterLabel>Order {0} into bio-battery</BioBattery_SelfEnterLabel>
   <BioBattery_NoFreePod>no free reachable bio-battery</BioBattery_NoFreePod>
   <BioBattery_MustBeDowned>target must be downed first</BioBattery_MustBeDowned>
-  <BioBattery_ResponsibleMode>Responsible mode (autosave after bad events)</BioBattery_ResponsibleMode>
-  <BioBattery_ResponsibleModeTip>Immediately after a raid, disease or other threat starts — and when a colonist, slave or prisoner dies — the game queues a vanilla autosave. Reloading can no longer undo the event, so alt-F4 save-scumming stops working.</BioBattery_ResponsibleModeTip>
+  <BioBattery_ResponsibleMode>Autosave after bad events (permadeath worlds only)</BioBattery_ResponsibleMode>
+  <BioBattery_ResponsibleModeTip>Only affects worlds created with the responsible (permadeath) mode enabled at world creation. In those worlds the game queues a vanilla autosave right after a raid, disease or other threat starts — and when a colonist, slave or prisoner dies — so reloading can't undo the event. Classic (non-permadeath) worlds are never touched.</BioBattery_ResponsibleModeTip>
   <BioBattery_SettingsNote>More settings may appear here in future versions. Bio-batteries: build in the Biotech tab, 2000 W per pawn.</BioBattery_SettingsNote>
 
 </LanguageData>

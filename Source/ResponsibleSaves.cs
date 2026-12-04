@@ -81,7 +81,7 @@ internal static class ResponsibleSaves
         object killHarmonyMethod = Activator.CreateInstance(harmonyMethodType, killPostfix);
         patchMethod.Invoke(harmony, new object[] { incidentOriginal, null, incidentHarmonyMethod, null, null, null });
         patchMethod.Invoke(harmony, new object[] { killOriginal, null, killHarmonyMethod, null, null, null });
-        Log.Message("Bio Batareika: автосейв «ответственного режима» активен (сохранение после начала угроз/болезней и смертей колонистов).");
+        Log.Message("Bio Batareika: автосейв после плохих событий активен (только в мирах, созданных в ответственном/пермадэф-режиме).");
     }
 
     public static void IncidentTryExecutePostfix(IncidentWorker __instance, IncidentParms parms, bool __result)
@@ -91,6 +91,10 @@ internal static class ResponsibleSaves
             if (!__result || Settings == null || !Settings.responsibleMode)
             {
                 return;
+            }
+            if (!Current.Game.Info.permadeathMode)
+            {
+                return; // only worlds created in permadeath ("responsible") mode
             }
             IncidentCategoryDef category = __instance.def?.category;
             if (category != IncidentCategoryDefOf.ThreatSmall
@@ -126,6 +130,10 @@ internal static class ResponsibleSaves
             if (Settings == null || !Settings.responsibleMode)
             {
                 return;
+            }
+            if (!Current.Game.Info.permadeathMode)
+            {
+                return; // only worlds created in permadeath ("responsible") mode
             }
             Pawn pawn = __instance;
             if (pawn == null || pawn.RaceProps.Humanlike == false)
