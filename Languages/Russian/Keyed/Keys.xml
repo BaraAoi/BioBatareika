@@ -14,5 +14,8 @@
   <BioBattery_SelfEnterLabel>Приказать {0} зайти в биобатарейку</BioBattery_SelfEnterLabel>
   <BioBattery_NoFreePod>нет свободной доступной биобатарейки</BioBattery_NoFreePod>
   <BioBattery_MustBeDowned>цель нужно сначала сбить с ног</BioBattery_MustBeDowned>
+  <BioBattery_ResponsibleMode>Ответственный режим (автосейв после плохих событий)</BioBattery_ResponsibleMode>
+  <BioBattery_ResponsibleModeTip>Сразу после начала рейда, болезни или другой угрозы — а также при смерти колониста, раба или пленника — игра делает ванильный автосейв. Перезагрузка больше не отменит событие: alt-F4-скавминг перестаёт работать.</BioBattery_ResponsibleModeTip>
+  <BioBattery_SettingsNote>Здесь появятся новые настройки в будущих версиях. Биобатарейки: стройте во вкладке «Биотех», 2000 Вт с пешки.</BioBattery_SettingsNote>
 
 </LanguageData>
